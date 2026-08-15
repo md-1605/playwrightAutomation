@@ -1,0 +1,31 @@
+{
+  "name": "playwright-pom-api-framework",
+  "version": "1.0.0",
+  "description": "Playwright TypeScript automation framework (Page Object Model + API testing) for the RahulShettyAcademy e-commerce practice site",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test",
+    "test:ui": "playwright test tests/ui",
+    "test:api": "playwright test tests/api",
+    "test:headed": "playwright test --headed",
+    "test:debug": "playwright test --debug",
+    "report": "playwright show-report",
+    "codegen": "playwright codegen https://rahulshettyacademy.com/client/#/auth/login"
+  },
+  "keywords": [
+    "playwright",
+    "typescript",
+    "automation",
+    "pom",
+    "api-testing",
+    "e2e"
+  ],
+  "author": "Mohamed Bilal",
+  "license": "MIT",
+  "devDependencies": {
+    "@playwright/test": "^1.48.0",
+    "@types/node": "^22.7.5",
+    "dotenv": "^16.4.5",
+    "typescript": "^5.6.3"
+  }
+}
