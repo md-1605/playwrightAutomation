@@ -1,6 +1,6 @@
 # Playwright POM + API Test Automation Framework
 
-[![Playwright Tests](https://github.com/OWNER/REPO/actions/workflows/playwright.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/playwright.yml)
+[![Playwright Tests](https://github.com/md-1605/playwrightAutomation/actions/workflows/playwright.yml/badge.svg)](https://github.com/md-1605/playwrightAutomation/actions/workflows/playwright.yml)
 
 A TypeScript test automation framework built with [Playwright](https://playwright.dev/), combining a **Page Object Model (POM)** UI suite and an independent **REST API** test suite against the same application under test — the [RahulShettyAcademy e-commerce practice site](https://rahulshettyacademy.com/client/#/auth/login).
 
@@ -48,8 +48,8 @@ Most sample Playwright repos test only the UI. This one is built the way a real 
 ## Getting started
 
 ```bash
-git clone https://github.com/OWNER/REPO.git
-cd REPO
+git clone https://github.com/md-1605/playwrightAutomation.git
+cd playwrightAutomation
 npm install
 npx playwright install --with-deps chromium
 
@@ -92,6 +92,8 @@ npm run report          # open the last HTML report
 **Handling a flaky Angular typeahead.** The checkout page's country field is driven by a third-party `ngxtypeahead` directive that (a) ignores value changes that don't come from real keystrokes and (b) can re-render mid-type and silently steal input focus, dropping the next keystroke. `CheckoutPage.selectCountry()` re-asserts focus before every character and wraps the whole sequence in a bounded retry loop — a small, self-contained example of writing automation that survives a genuinely flaky third-party widget instead of hard-coding around a single observed run.
 
 **Custom fixtures.** `src/fixtures/pageFixtures.ts` extends Playwright's `test` so specs never construct a page object or API client by hand — `loginPage`, `productsPage`, `authenticatedApiClient`, etc. are injected automatically, and a `loginAsTestUser` helper collapses the login flow to one call in UI specs that need an authenticated session.
+
+**Working around shared-demo-account login flakiness.** This is a public practice site backed by a single seeded test account with no way to provision isolated test data, so every run competes for the same account. Live runs showed that hitting the API's `/auth/login` route repeatedly in quick succession occasionally gets answered with an HTML debug page instead of JSON — reproducible enough to matter, and not fixed by retrying with backoff. A real UI login through the app, by contrast, never showed this failure once across the same runs. Rather than keep retrying a flaky path, `clearCart` (used to reset the shared cart before cart/checkout specs) doesn't call the login API at all: it decodes the JWT the UI login already stored in `localStorage`, and primes a throwaway `ApiClient` with it via `ApiClient.useExistingSession()` — cutting the login-request volume against the shared account roughly in half and sidestepping the flaky path entirely. `ApiClient.login()` itself still keeps a bounded, backed-off retry as a safety net for the API-only specs in `tests/api/`, which have no UI session to borrow from.
 
 ## CI
 
