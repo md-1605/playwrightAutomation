@@ -3,14 +3,12 @@ import { BasePage } from './BasePage';
 
 export class CheckoutPage extends BasePage {
   readonly countryInput: Locator;
-  readonly termsCheckbox: Locator;
   readonly placeOrderLink: Locator;
   readonly couponInput: Locator;
 
   constructor(page: Page) {
     super(page);
     this.countryInput = page.locator('input[placeholder="Select Country"]');
-    this.termsCheckbox = page.locator('input[type="checkbox"]').first();
     // "Place Order" is rendered as an <a>, not a <button>, in this app.
     this.placeOrderLink = page.getByRole('link', { name: 'Place Order' });
     this.couponInput = page.locator('input[name="coupon"]');
@@ -72,19 +70,12 @@ export class CheckoutPage extends BasePage {
     }
   }
 
-  async acceptTerms(): Promise<void> {
-    if (!(await this.termsCheckbox.isChecked())) {
-      await this.termsCheckbox.check();
-    }
-  }
-
   async placeOrder(): Promise<void> {
     await this.placeOrderLink.click();
   }
 
   async checkout(country: string): Promise<void> {
     await this.selectCountry(country);
-    await this.acceptTerms();
     await this.placeOrder();
   }
 }

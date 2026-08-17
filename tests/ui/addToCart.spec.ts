@@ -3,12 +3,20 @@ import { test, expect } from '@fixtures/pageFixtures';
 const PRODUCT_NAME = 'ADIDAS ORIGINAL';
 
 test.describe('Product catalogue & cart', () => {
-  test.beforeEach(async ({ loginAsTestUser }) => {
+  test.beforeEach(async ({ loginAsTestUser, clearCart }) => {
+    // Log in first, then reset server-side cart state — clearCart reads
+    // the session loginAsTestUser establishes rather than logging in
+    // itself, so the order matters now. See clearCart's doc comment in
+    // pageFixtures.ts for why.
     await loginAsTestUser();
+    await clearCart();
   });
 
   test('finds a product via search', async ({ page, productsPage }) => {
-    await productsPage.search('adidas');
+    // The app's search is a case-sensitive substring match against the
+    // catalogue's stored (upper-case) product names — confirmed live:
+    // "adidas" returns 0 results, "ADIDAS" returns the expected product.
+    await productsPage.search('ADIDAS');
     await productsPage.expectProductVisible(PRODUCT_NAME);
   });
 

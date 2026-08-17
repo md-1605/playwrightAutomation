@@ -10,15 +10,15 @@ export class ProductsPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
-    this.searchBox = page.locator('input[placeholder="search"]');
+    this.searchBox = page.locator('input[placeholder="search"]:visible');
     this.productCards = page.locator('div.card');
-    this.cartNavButton = page.getByRole('button', { name: 'Cart' });
+    this.cartNavButton = page.locator('button[routerlink="/dashboard/cart"]');
     this.ordersNavLink = page.getByRole('button', { name: 'ORDERS' });
     this.signOutButton = page.getByRole('button', { name: 'Sign Out' });
   }
 
   async goto(): Promise<void> {
-    await this.page.goto('/dashboard/dash');
+    await this.page.goto('#/dashboard/dash');
   }
 
   private cardByName(productName: string): Locator {

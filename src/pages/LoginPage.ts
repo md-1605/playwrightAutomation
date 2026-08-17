@@ -14,12 +14,21 @@ export class LoginPage extends BasePage {
     this.passwordInput = page.locator('#userPassword');
     this.loginButton = page.locator('#login');
     this.registerLink = page.getByText('Register here');
-    // The app renders login/registration errors in a toastr popup.
-    this.errorToast = page.locator('.toast-message, .toast-error');
+    // The app renders login/registration errors in an ngx-toastr popup.
+    // Its DOM has nested elements carrying .toast-error and .toast-message
+    // separately, so a combined CSS selector matches two nodes; the
+    // semantic role="alert" the toast sets identifies the single message
+    // element unambiguously.
+    this.errorToast = page.getByRole('alert');
   }
 
   async goto(): Promise<void> {
-    await this.page.goto('/auth/login');
+    // Hash-routed SPA: a leading-slash path (e.g. "/auth/login") resolves
+    // against baseURL as a root-relative URL and drops the "/client/#"
+    // prefix entirely (per WHATWG URL resolution). A fragment-only
+    // reference ("#/auth/login") correctly keeps baseURL's path and only
+    // replaces the hash.
+    await this.page.goto('#/auth/login');
   }
 
   async login(email: string, password: string): Promise<void> {
